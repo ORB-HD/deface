@@ -12,8 +12,10 @@ default_onnx_path = f'{os.path.dirname(__file__)}/centerface.onnx'
 
 def ensure_rgb(img: np.ndarray) -> np.ndarray:
     """Convert input image to RGB if it is in RGBA or L format"""
-    if img.ndim == 2:  # 1-channel grayscale -> RGB
+    if img.ndim == 2 or img.shape[2] == 1:  # 1-channel grayscale -> RGB
         img = cv2.cvtColor(img, cv2.COLOR_GRAY2RGB)
+    elif img.shape[2] == 2:  # 2-channel grayscale+alpha -> RGB
+        img = cv2.cvtColor(img[:, :, 0], cv2.COLOR_GRAY2RGB)
     elif img.shape[2] == 4:  # 4-channel RGBA -> RGB
         img = cv2.cvtColor(img, cv2.COLOR_RGBA2RGB)
     return img
