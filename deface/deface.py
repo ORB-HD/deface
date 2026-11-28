@@ -197,12 +197,29 @@ def image_detect(
         replaceimg = None,
         mosaicsize: int = 20,
 ):
-    frame = iio.imread(ipath)
+    rotated_on_read = False
+    try:
+        frame = iio.imread(ipath, rotate=True)
+        rotated_on_read = True
+    except TypeError:
+        frame = iio.imread(ipath)
+    frame = np.ascontiguousarray(frame)
 
+    exif_dict = None
     if keep_metadata:
         # Source image EXIF metadata retrieval via imageio V3 lib
         metadata = imageio.v3.immeta(ipath)
         exif_dict = metadata.get("exif", None)
+        if rotated_on_read and exif_dict is not None:
+            try:
+                from PIL import Image
+                exif = Image.Exif()
+                exif.load(exif_dict)
+                if 274 in exif:
+                    exif[274] = 1
+                    exif_dict = exif.tobytes()
+            except Exception:
+                pass
 
     # Perform network inference, get bb dets but discard landmark predictions
     dets, _ = centerface(frame, threshold=threshold)
@@ -218,11 +235,11 @@ def image_detect(
         if cv2.waitKey(0) & 0xFF in [ord('q'), 27]:  # 27 is the escape key code
             cv2.destroyAllWindows()
 
-    imageio.imsave(opath, frame)
-
-    if keep_metadata:
+    if keep_metadata and exif_dict is not None:
         # Save image with EXIF metadata
         imageio.imsave(opath, frame, exif=exif_dict)
+    else:
+        imageio.imsave(opath, frame)
 
     # print(f'Output saved to {opath}')
 
