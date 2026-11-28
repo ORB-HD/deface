@@ -15,7 +15,7 @@ import imageio.plugins.ffmpeg
 import cv2
 
 from deface import __version__
-from deface.centerface import CenterFace
+from deface.centerface import CenterFace, ensure_rgb
 
 
 def scale_bb(x1, y1, x2, y2, mask_scale=1.0):
@@ -197,7 +197,7 @@ def image_detect(
         replaceimg = None,
         mosaicsize: int = 20,
 ):
-    frame = iio.imread(ipath)
+    frame = ensure_rgb(iio.imread(ipath))
 
     if keep_metadata:
         # Source image EXIF metadata retrieval via imageio V3 lib
