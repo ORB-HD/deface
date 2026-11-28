@@ -140,7 +140,10 @@ def video_detect(
         read_iter = cam_read_iter(reader)
     else:
         read_iter = reader.iter_data()
-        nframes = reader.count_frames()
+        try:
+            nframes = reader.count_frames()
+        except RuntimeError:
+            nframes = None
     if nested:
         bar = tqdm.tqdm(dynamic_ncols=True, total=nframes, position=1, leave=True, disable=disable_progress_output)
     else:
