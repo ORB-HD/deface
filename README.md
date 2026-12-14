@@ -18,11 +18,11 @@ Original frame | `deface` output (using default options)
 
 The recommended way of installing `deface` is via the `pip` package manager. This requires that you have Python 3.6 or later installed on your system. It is recommended to set up and activate a new [virtual environment](https://realpython.com/python-virtual-environments-a-primer/) first. Then you can install the latest release of `deface` and all necessary dependencies by running:
 
-    $ python3 -m pip install deface
+    python3 -m pip install deface
 
 Alternatively, if you want to use the latest (unreleased) revision directly from GitHub, you can run:
 
-    $ python3 -m pip install 'git+https://github.com/ORB-HD/deface'
+    python3 -m pip install 'git+https://github.com/ORB-HD/deface'
 
 This will only install the dependencies that are strictly required for running the tool. If you want to speed up processing by enabling hardware acceleration, you will need to manually install additional packages, see [Hardware acceleration](#hardware-acceleration)
 
@@ -33,7 +33,7 @@ This will only install the dependencies that are strictly required for running t
 
 If you want to try out anonymizing a video using the default settings, you just need to supply the path to it. For example, if the path to your test video is `myvideos/vid1.mp4`, run:
 
-    $ deface myvideos/vid1.mp4
+    deface myvideos/vid1.mp4
 
 This will write the the output to the new video file `myvideos/vid1_anonymized.mp4`.
 
@@ -41,7 +41,7 @@ This will write the the output to the new video file `myvideos/vid1_anonymized.m
 
 If you have a camera (webcam) attached to your computer, you can run `deface` on the live video input by calling it with the `cam` argument instead of an input path:
 
-    $ deface cam
+    deface cam
 
 This is a shortcut for `$ deface --preview '<video0>'`, where `'<video0>'` (literal) is a  camera device identifier. If you have multiple cameras installed, you can try `'<videoN>'`, where `N` is the index of the camera (see [imageio-ffmpeg docs](https://imageio.readthedocs.io/en/stable/format_ffmpeg.html)).
 
@@ -49,7 +49,7 @@ This is a shortcut for `$ deface --preview '<video0>'`, where `'<video0>'` (lite
 
 To get an overview of usage and available options, run:
 
-    $ deface -h
+    deface -h
 
 The output may vary depending on your installed version, but it should look similar to this:
 
@@ -128,7 +128,7 @@ In most use cases the default configuration should be sufficient, but depending 
 
 By default, each detected face is anonymized by applying a blur filter to an ellipse region that covers the face. If you prefer to anonymize faces by drawing black boxes on top of them, you can achieve this through the `--boxes` and `--replacewith` options:
 
-    $ deface examples/city.jpg --boxes --replacewith solid -o examples/city_anonymized_boxes.jpg
+    deface examples/city.jpg --boxes --replacewith solid -o examples/city_anonymized_boxes.jpg
 
 <img src="examples/city_anonymized_boxes.jpg" width="70%" alt="$ deface examples/city.jpg --enable-boxes --replacewith solid -o examples/city_anonymized_boxes.jpg"/>
 
@@ -138,7 +138,7 @@ Another common anonymization option is to draw a mosaic pattern over faces. This
 
 Usage example:
 
-    $ deface examples/city.jpg --replacewith mosaic --mosaicsize 20 -o examples/city_anonymized_mosaic.jpg
+    deface examples/city.jpg --replacewith mosaic --mosaicsize 20 -o examples/city_anonymized_mosaic.jpg
 
 <img src="examples/city_anonymized_mosaic.jpg" width="70%" alt="$ deface examples/city.jpg --replacewith mosaic --mosaicsize 20 -o examples/city_anonymized_mosaic.jpg"/>
 
@@ -164,7 +164,7 @@ To demonstrate the effects of a threshold that is set too low or too high, see t
 
 If you are interested in seeing the faceness score (a score between 0 and 1 that roughly corresponds to the detector's confidence that something *is* a face) of each detected face in the input, you can enable the `--draw-scores` option to draw the score of each detection directly above its location.
 
-    $ deface examples/city.jpg --draw-scores -o examples/city_anonymized_scores.jpg
+    deface examples/city.jpg --draw-scores -o examples/city_anonymized_scores.jpg
 
 <img src="examples/city_anonymized_scores.jpg" width="70%" alt="$ deface examples/city.jpg --draw-scores -o examples/city_anonymized_scores.jpg"/>
 
@@ -194,7 +194,7 @@ Here are some recommendations for common setups:
 
 If you have a CUDA-capable GPU, you can enable GPU acceleration by installing the relevant packages:
 
-    $ python3 -m pip install onnx onnxruntime-gpu
+    python3 -m pip install onnx onnxruntime-gpu
 
 If the `onnxruntime-gpu` package is found and a GPU is available, the face detection network is automatically offloaded to the GPU.
 This can significantly improve the overall processing speed.
@@ -203,13 +203,13 @@ This can significantly improve the overall processing speed.
 
 Windows users with capable non-Nvidia GPUs can enable GPU-accelerated inference with DirectML by installing:
 
-    $ python3 -m pip install onnx onnxruntime-directml
+    python3 -m pip install onnx onnxruntime-directml
 
 ### OpenVINO
 
 OpenVINO can accelerate inference even on CPU-only systems by a few percent, compared to the default OpenCV and ONNX Runtime implementations. It works on Linux and Windows, but not yet on Python 3.11 as of July 2023. Install the backend with:
 
-    $ python3 -m pip install onnx onnxruntime-openvino
+    python3 -m pip install onnx onnxruntime-openvino
 
 
 ### Other platforms
