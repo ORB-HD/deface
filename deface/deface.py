@@ -121,8 +121,16 @@ def video_detect(
         disable_progress_output = False
 ):
     try:
-        if 'fps' in ffmpeg_config:
-            reader: imageio.plugins.ffmpeg.FfmpegFormat.Reader = imageio.get_reader(ipath, fps=ffmpeg_config['fps'])
+        fps = ffmpeg_config.get('fps')
+        if opath is not None and not cam and 'fps' not in ffmpeg_config:
+            # The raw frame pipe has no timestamps. Read at the rate used by the writer,
+            # since FFmpeg may otherwise expand VFR input to its higher nominal rate.
+            with imageio.get_reader(ipath, output_params=['-frames:v', '0']) as probe:
+                fps = probe.get_meta_data()['fps']
+                next(probe.iter_data(), None)
+
+        if fps is not None:
+            reader: imageio.plugins.ffmpeg.FfmpegFormat.Reader = imageio.get_reader(ipath, fps=fps)
         else:
             reader: imageio.plugins.ffmpeg.FfmpegFormat.Reader = imageio.get_reader(ipath)
 
@@ -149,7 +157,7 @@ def video_detect(
     if opath is not None:
         _ffmpeg_config = ffmpeg_config.copy()
         #  If fps is not explicitly set in ffmpeg_config, use source video fps value
-        _ffmpeg_config.setdefault('fps', meta['fps'])
+        _ffmpeg_config.setdefault('fps', fps if fps is not None else meta['fps'])
         # Carry over audio from input path, use "copy" codec (no transcoding) by default
         if keep_audio and meta.get('audio_codec'):
             _ffmpeg_config.setdefault('audio_path', ipath)
